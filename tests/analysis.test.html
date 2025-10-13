@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>analysis tests</title>
+    <link rel="stylesheet" href="https://unpkg.com/mocha/mocha.css" />
+    <script src="https://unpkg.com/mocha/mocha.js"></script>
+    <script src="https://unpkg.com/chai/chai.js"></script>
+    <script>mocha.setup('bdd'); const expect = chai.expect;</script>
+    <script type="module">
+      import { analyzeScores, generateStudyPlan } from '../lib/analysis.js'
+
+      describe('analyzeScores', function(){
+        it('should detect weak subjects', function(){
+          const payload = {scores:{ch:40,en:60,math:30,soc:55,sci:45}, status:[]}
+          const res = analyzeScores(payload)
+          expect(res.weak).to.include('ch')
+          expect(res.weak).to.include('math')
+        })
+
+        it('should suggest sleep advice when sleep flagged', function(){
+          const payload = {scores:{ch:60,en:60,math:60,soc:60,sci:60}, status:['sleep']}
+          const res = analyzeScores(payload)
+          expect(res.suggestions.join('')).to.match(/睡眠/)
+        })
+
+        it('generateStudyPlan allocates hours', function(){
+          const plan = generateStudyPlan({ch:20,en:80,math:10,soc:60,sci:40})
+          expect(Object.keys(plan)).to.have.lengthOf(5)
+          const total = Object.values(plan).reduce((a,b)=>a+b,0)
+          expect(total).to.equal(14)
+        })
+      })
+
+      window.onload = function(){ mocha.run() }
+    </script>
+  </head>
+  <body>
+    <div id="mocha"></div>
+  </body>
+</html>
